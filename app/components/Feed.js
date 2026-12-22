@@ -413,19 +413,31 @@ const Feed = ({ route, navigation }) => {
       const itemRef = ref(database, `items/${item.postId}`);
       get(itemRef).then((snapshot) => {
         const tempFocusedItem = snapshot.val();
+        // Post may have been deleted; snapshot.val() is null. Fall back
+        // to the evoker's profile instead of crashing on null.key =.
+        if (!tempFocusedItem) {
+          setFeedView({ userKey: item.evokerId, username: userInfo.username });
+          setNotifications(null);
+          return;
+        }
         tempFocusedItem.key = item.postId;
-        tempFocusedItem.focusCommentId = item.commentId; // NEW: Pass commentId for deep linking
+        tempFocusedItem.focusCommentId = item.commentId;
         setFocusedItem(tempFocusedItem);
         setNotifications(null);
       });
     }
 
+    // Tap target expanded: the profile pic AND the name/content row both navigate
+    // to the evoker's profile. Previously only the 30x30 profile pic was tappable,
+    // so users tapping on the name or the "liked your post..." text got no reaction.
+    // Addresses tealreaper's bug #3.
+    const goToEvokerProfile = () => {
+      setFeedView({ userKey: item.evokerId, username: userInfo.username });
+      setNotifications(null);
+    };
     return (
       <View style={{ width: '95%', flexDirection: 'row', padding: 10 }}>
-        <TouchableOpacity onPress={() => {
-          setFeedView({ userKey: item.evokerId, username: userInfo.username });
-          setNotifications(null);
-        }}>
+        <TouchableOpacity onPress={goToEvokerProfile}>
           <Image
             source={userInfo.profile_pic || 'https://www.prolandscapermagazine.com/wp-content/uploads/2022/05/blank-profile-photo.png'}
             style={{ height: 30, width: 30, borderWidth: 0.5, marginRight: 10, borderRadius: 15, borderColor: 'lightgrey' }}
@@ -436,11 +448,15 @@ const Feed = ({ route, navigation }) => {
           />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row' }}>
-            <Text style={{ fontSize: 15, fontWeight: 'bold', marginRight: 20 }}>{userInfo.name}</Text>
-          </View>
+          <TouchableOpacity onPress={goToEvokerProfile}>
+            <View style={{ flexDirection: 'row' }}>
+              <Text style={{ fontSize: 15, fontWeight: 'bold', marginRight: 20 }}>{userInfo.name}</Text>
+            </View>
+          </TouchableOpacity>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={{ fontSize: 15, marginTop: 5, flexShrink: 1 }}>{item.content} <Text style={{ color: 'grey', fontSize: 10 }}>{realDateStr}</Text></Text>
+            <TouchableOpacity onPress={goToEvokerProfile} style={{ flexShrink: 1 }}>
+              <Text style={{ fontSize: 15, marginTop: 5, flexShrink: 1 }}>{item.content} <Text style={{ color: 'grey', fontSize: 10 }}>{realDateStr}</Text></Text>
+            </TouchableOpacity>
             {item.content.includes('follow') ? (
               <>
               {isLoadingFollowBack ? (
