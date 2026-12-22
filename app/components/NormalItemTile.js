@@ -276,7 +276,7 @@ const NormalItemTile = React.memo(({ item, showButtons=true, userKey, setFeedVie
         evokerId: visitingUserId,
         content: 'liked your post: ' + item.content + '!',
         timestamp: Date.now(),
-        image: item.image, //added to make the image appear in the notifcation center
+        image: item.image ?? '', //added to make the image appear in the notifcation center
         postId: item.key
       })
       update(userRef, {
@@ -309,7 +309,7 @@ const NormalItemTile = React.memo(({ item, showButtons=true, userKey, setFeedVie
         evokerId: visitingUserId,
         content: 'disliked your post: ' + item.content + '!',
         timestamp: Date.now(),
-        image: item.image, //added to make the image appear in the notifcation center
+        image: item.image ?? '', //added to make the image appear in the notifcation center
         postId: item.key
       })
       update(userRef, {
@@ -382,7 +382,7 @@ const NormalItemTile = React.memo(({ item, showButtons=true, userKey, setFeedVie
           evokerId: visitingUserId,
           content: `replied to your comment on ${item.content}`,
           timestamp: Date.now(),
-          image: item.image,
+          image: item.image ?? '',
           postId: item.key,
           type: 'comment_reply'
         });
@@ -411,7 +411,7 @@ const NormalItemTile = React.memo(({ item, showButtons=true, userKey, setFeedVie
           evokerId: visitingUserId,
           content: 'commented on your post: ' + item.content + '!',
           timestamp: Date.now(),
-          image: item.image,
+          image: item.image ?? '',
           postId: item.key
         });
         await update(userRef, {

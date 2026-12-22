@@ -137,7 +137,7 @@ const CommentsBottomSheet = ({
             evokerId: visitingUserId,
             content: `replied to your comment on ${item.content}`,
             timestamp: Date.now(),
-            image: item.image,
+            image: item.image ?? '',
             postId: item.key,
             commentId: itemCommentRef.key, // NEW: Include commentId for deep linking
             type: 'comment_reply'
@@ -155,7 +155,7 @@ const CommentsBottomSheet = ({
             evokerId: visitingUserId,
             content: `commented on your post: ${item.content}!`,
             timestamp: Date.now(),
-            image: item.image,
+            image: item.image ?? '',
             postId: item.key,
             commentId: itemCommentRef.key  // NEW: Include commentId for deep linking
           });
