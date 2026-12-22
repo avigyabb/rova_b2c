@@ -555,7 +555,7 @@ const Feed = ({ route, navigation }) => {
         </TouchableOpacity>
         <Text style={{ color: 'black', fontSize: 24, fontFamily: 'Poppins Regular' }}>ambora\social</Text>
         <TouchableOpacity onPress={() => getNotifications()}>
-          {profileInfo.unreadNotifications ? (
+          {profileInfo?.unreadNotifications ? (
             <Ionicons name="notifications-sharp" size={28} color="#eb4034"/>
           ) : (
             <Ionicons name="notifications-outline" size={28} color="gray"/>

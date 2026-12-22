@@ -1,0 +1,8 @@
+appId: com.swing.b2capp
+---
+# Assumes already logged in on Profile tab. Taps Explore in the bottom tab bar.
+# Tab bar is 5 even-width slots. Explore is index 1 (second from left).
+# Coords from a 393pt x 852pt iPhone 17 Pro: tab centers ~y=96%, Explore ~x=30%.
+- tapOn:
+    point: "30%,96%"
+- takeScreenshot: explore-landing

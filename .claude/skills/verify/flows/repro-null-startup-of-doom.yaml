@@ -1,0 +1,16 @@
+appId: com.swing.b2capp
+---
+# Reproduces tealreaper's bug #1: "Null startup of doom".
+# Steps: kill app -> launch -> while loading, tap a tab -> expect crash/null-deref.
+# Because the broken window is tiny (<1s after bundle finishes), we rely on
+# Maestro's launchApp being blocking only until the OS-level launch, not until
+# React finishes its first paint. So the next tap lands during the loading window.
+- launchApp:
+    clearState: false
+# Fire the tab tap as quickly as possible. We tap Feed (bottom-left tab).
+- tapOn:
+    point: "10%,96%"
+- takeScreenshot: after-nav-during-load
+# Wait a bit for the crash to manifest, then screenshot again
+- waitForAnimationToEnd
+- takeScreenshot: aftermath

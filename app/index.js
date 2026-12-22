@@ -17,7 +17,7 @@ import { database } from '../firebaseConfig';
 import { onValue, ref } from 'firebase/database';
 import { EXPLORE_INVITE_THRESHOLD, getRemainingExploreInvites } from '../exploreInviteConfig';
 import { triggerExploreInviteShare } from '../exploreInviteShare';
-import { UserProvider } from './context/UserContext';
+import { UserProvider, useUser } from './context/UserContext';
 // import * as Analytics from 'expo-firebase-analytics';
 // import analytics from '@react-native-firebase/analytics';
 
@@ -173,6 +173,28 @@ class RootErrorBoundary extends React.Component {
   }
 }
 
+// Splash shown between login and the moment the user's Firebase data arrives.
+// Why: before this gate, the tabs mounted instantly and started reading
+// `profileInfo` from UserContext. If the user tapped a tab during the
+// ~200ms-2s Firebase round-trip, the tab component crashed on
+// `profileInfo.something` (null-deref). Blocking taps with a splash
+// eliminates the whole race.
+const ProfileLoadingSplash = () => (
+  <View style={{ flex: 1, backgroundColor: 'white', justifyContent: 'center', alignItems: 'center' }}>
+    <Text style={{ fontSize: 32, fontWeight: 'bold', marginBottom: 20 }}>ambora\social</Text>
+    <ActivityIndicator size="large" color="black" />
+  </View>
+);
+
+// Reads `profileInfo` from the UserContext right above it, and renders the
+// splash until profileInfo is non-null. Must live INSIDE <UserProvider> to
+// have access to useUser().
+const TabsOrLoading = ({ userKey, setView, fetchUserData }) => {
+  const { profileInfo } = useUser();
+  if (!profileInfo) return <ProfileLoadingSplash />;
+  return <MyTabs userKey={userKey} setView={setView} fetchUserData={fetchUserData} />;
+};
+
 function MyTabs({ userKey, setView, fetchUserData }) {
   const insets = useSafeAreaInsets();
 
@@ -288,8 +310,8 @@ const App = () => {
               <PickCategory userKey={userKey} setView={() => setView(null)} />
             ) : (
               <UserProvider userKey={userKey}>
-              <MyTabs userKey={userKey} setView={setView} fetchUserData={fetchUserData} />
-            </UserProvider>
+                <TabsOrLoading userKey={userKey} setView={setView} fetchUserData={fetchUserData} />
+              </UserProvider>
             )}
           </>
         ) : (
