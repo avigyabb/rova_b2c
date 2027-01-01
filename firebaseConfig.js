@@ -3,6 +3,7 @@ import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 import { getDatabase } from "firebase/database";
 import { getStorage } from "firebase/storage"; // Import for storage
+import { getFunctions } from "firebase/functions";
 import { initializeAuth, getReactNativePersistence } from 'firebase/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -35,5 +36,7 @@ const database = getDatabase(app);
 
 const storage = getStorage(app); // Initialize storage
 
-export { database, storage, auth };
+const functions = getFunctions(app);
+
+export { database, storage, auth, functions };
 export default app;

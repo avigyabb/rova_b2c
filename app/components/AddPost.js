@@ -5,10 +5,13 @@ import * as ImagePicker from 'expo-image-picker';
 import LocationList from './AddFlow/TagLocation';
 import PeopleList from './AddFlow/TagFriends';
 import { MaterialIcons, Ionicons } from '@expo/vector-icons';
-import axios from 'axios' 
-import * as FileSystem from 'expo-file-system'
+import * as FileSystem from 'expo-file-system/legacy'
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '../../firebaseConfig';
 import { compressImage } from '../utils/imageUtils'
 
+const callCheckImageSafety = httpsCallable(functions, 'checkImageSafety');
+const callCheckDescriptionSafety = httpsCallable(functions, 'checkDescriptionSafety');
 
 const styles = StyleSheet.create({
   postButtons: {
@@ -38,25 +41,11 @@ const AddPost = ({ setNewItemDescription, newItemDescription, newItemImageUris, 
 
   const checkImageSafety = async (uri) => {
     try {
-      const apiKey = "AIzaSyDxK3oZA5yBjSC0Lvrs_wyT53Jputlx-IA"; // TODO: key leaked
-      const apiURL = `https://vision.googleapis.com/v1/images:annotate?key=${apiKey}`;
       const base64ImageData = await FileSystem.readAsStringAsync(uri, {
         encoding: FileSystem.EncodingType.Base64,
       });
-      const requestData = {
-        requests: [{ image: { content: base64ImageData }, features: [{ type: "SAFE_SEARCH_DETECTION" }] }]
-      };
-      const apiResponse = await axios.post(apiURL, requestData);
-      const safeSearch = apiResponse?.data?.responses?.[0]?.safeSearchAnnotation;
-      if (safeSearch) {
-        const unsafeValues = ['LIKELY', 'VERY_LIKELY'];
-        return (
-          unsafeValues.includes(safeSearch.adult) ||
-          unsafeValues.includes(safeSearch.medical) ||
-          unsafeValues.includes(safeSearch.violence)
-        );
-      }
-      return false;
+      const { data } = await callCheckImageSafety({ imageBase64: base64ImageData });
+      return data.unsafe;
     } catch (error) {
       console.log('Error analyzing image', error);
       return false; // Fail-open
@@ -165,15 +154,6 @@ const AddPost = ({ setNewItemDescription, newItemDescription, newItemImageUris, 
     )
   }
 
-  const openaiAPIKey = "sk-ambora-service-tRGLRzm8TpX7LyaXbEJ1T3BlbkFJZUJGeBOwv2SUDUBYrn8o"; // TODO: key leaked
-const openaiApi = axios.create({
-  baseURL: 'https://api.openai.com/v1/moderations',
-  headers: {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${openaiAPIKey}`,
-  }
-});
-
   return (
     <View style={{ backgroundColor: 'white', padding: 5, paddingLeft: 20, paddingRight: 20, height: '100%' }}>
       {/* Cancel / Done — have own handlers, no TWBF needed */}
@@ -187,8 +167,8 @@ const openaiApi = axios.create({
         </TouchableOpacity>
         <TouchableOpacity onPress={async () => {
           try {
-            const moderation_response = await openaiApi.post('', { input: newItemDescription });
-            if (moderation_response.data.results[0].flagged){
+            const { data } = await callCheckDescriptionSafety({ description: newItemDescription });
+            if (data.unsafe) {
               alert("This description does not follow our guidelines")
               return;
             }
