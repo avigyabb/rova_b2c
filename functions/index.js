@@ -2,6 +2,8 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { initializeApp } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
 
+export { checkDescriptionSafety, checkImageSafety } from './moderation.js';
+
 initializeApp();
 
 const TOP_N = 200;

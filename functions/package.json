@@ -2,6 +2,9 @@
   "name": "functions",
   "type": "module",
   "main": "index.js",
+  "scripts": {
+    "test": "node --test *.spec.js"
+  },
   "engines": {
     "node": "24"
   },
