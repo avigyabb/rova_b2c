@@ -198,7 +198,7 @@ const AddCategory = ({ onBackPress, userKey }) => {
           ) : (
             <TouchableOpacity onPress={pickImage} style={styles.addedImages}>
                 <Ionicons name="duplicate" size={40} color="gray" />
-                <Text style={{ marginTop: 8, fontWeight: 'bold', fontSize: 14, color: 'gray' }}>Add Cover Image</Text>
+                <Text style={{ marginTop: 8, fontWeight: 'bold', fontSize: 14, color: 'gray', textAlign: 'center' }}>Add Cover Image</Text>
             </TouchableOpacity>
           )}
           
